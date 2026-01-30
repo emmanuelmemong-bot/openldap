@@ -1,0 +1,37 @@
+version: '3.8'
+
+services:
+  ldap:
+    image: osixia/openldap:1.5.0
+    container_name: openldap_server
+    # On garde ton port personnalisé pour l'accès externe
+    ports:
+      - "6590:389"
+    environment:
+      # Ton domaine personnalisé
+      LDAP_ORGANISATION: "Mon Organisation"
+      LDAP_DOMAIN: "17r2197.systeme-res30.app"
+      # Remplace 'admin' par ton mot de passe réel si besoin
+      LDAP_ADMIN_PASSWORD: "admin"
+    networks:
+      - ldap-net
+
+  phpldapadmin:
+    image: osixia/phpldapadmin:0.9.0
+    container_name: phpldapadmin_web
+    depends_on:
+      - ldap
+    ports:
+      - "8081:80"
+    environment:
+      # Doit correspondre exactement au nom du service LDAP ci-dessus
+      PHPLDAPADMIN_LDAP_HOSTS: "ldap"
+      PHPLDAPADMIN_HTTPS: "false"
+      # Pré-remplissage pour te faciliter la vie
+      PHPLDAPADMIN_SERVER_ADMIN_DN: "cn=admin,dc=17r2197,dc=systeme-res30,dc=app"
+    networks:
+      - ldap-net
+
+networks:
+  ldap-net:
+    driver: bridge
